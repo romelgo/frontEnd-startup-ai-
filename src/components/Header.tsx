@@ -5,9 +5,9 @@ import { logoutFirebase } from "../lib/firebase";
 export default function Header() {
   const { user, loading } = useAuth();
   return (
-    <header className="rounded-lg border-b border-sky-500 sticky top-0 bg-gray-800 backdrop-blur z-50">
+    <header className="rounded-b-lg border-b border-sky-500 sticky top-0 bg-gray-800 backdrop-blur z-50">
       <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-        <Link to="/" className="text-lg font-semibold decoration-pink-500">SecureView AI</Link>
+        <Link to="/" className="bg-linear-to-r from-pink-500 to-violet-500 bg-clip-text text-2xl font-extrabold">SecureView <span className="bg-gradient-to-r from-pink-500 to-sky-500 bg-clip-text text-transparent text-2xl">AI</span></Link>
 
         <nav className="flex items-center gap-2 text-sm">
           <Link to="/" className="px-3 py-1 rounded-sm hover:bg-neutral-800">Inicio</Link>
