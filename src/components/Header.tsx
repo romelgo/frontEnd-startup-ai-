@@ -5,20 +5,19 @@ import { logoutFirebase } from "../lib/firebase";
 export default function Header() {
   const { user, loading } = useAuth();
   return (
-    <header className="border-b border-neutral-800 sticky top-0 bg-neutral-950/80 backdrop-blur z-50">
+    <header className="rounded-lg border-b border-sky-500 sticky top-0 bg-gray-800 backdrop-blur z-50">
       <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-        <Link to="/" className="text-lg font-semibold tracking-wide">SecureView AI</Link>
+        <Link to="/" className="text-lg font-semibold decoration-pink-500">SecureView AI</Link>
 
         <nav className="flex items-center gap-2 text-sm">
-          <Link to="/" className="px-3 py-1 rounded-xl hover:bg-neutral-800">Inicio</Link>
-          <Link to="/#pricing" className="px-3 py-1 rounded-xl hover:bg-neutral-800">Precios</Link>
-          <Link to="/#contact" className="px-3 py-1 rounded-xl hover:bg-neutral-800">Contacto</Link>
-          <Link to="/#about" className="px-3 py-1 rounded-xl hover:bg-neutral-800">Acerca de</Link>
+          <Link to="/" className="px-3 py-1 rounded-sm hover:bg-neutral-800">Inicio</Link>
+          <Link to="/#pricing" className="px-3 py-1 rounded-sm hover:bg-neutral-800">Precios</Link>
+          <Link to="/#contact" className="px-3 py-1 rounded-sm hover:bg-neutral-800">Contacto</Link>
+          <Link to="/#about" className="px-3 py-1 rounded-sm hover:bg-neutral-800">Acerca de</Link>
 
           {!loading && user && user.role === "admin" && (
             <>
-              <Link to="/admin" className="px-3 py-1 rounded-xl hover:bg-neutral-800">Admin</Link>
-              <Link to="/admin/usuarios" className="px-3 py-1 rounded-xl hover:bg-neutral-800">Usuarios</Link>
+              <Link to="/admin" className="px-3 py-1 rounded-xl hover:bg-neutral-800">Dashboard</Link>
             </>
           )}
 

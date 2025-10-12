@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "./store/auth";
 import { useEffect } from "react";
 
@@ -8,11 +8,31 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
+
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/Users";
+import AdminCamaras from "./pages/admin/Camaras";
+import AdminEventos from "./pages/admin/Eventos";
+import AdminAnalisis from "./pages/admin/Analisis";
+import AdminBaseDatos from "./pages/admin/BaseDatos";
+import AdminConfiguracion from "./pages/admin/Configuracion";
+
 import ClienteDashboard from "./pages/cliente/ClienteDashboard";
+import ClienteCamaras from "./pages/cliente/Camaras";
+import ClienteAlertas from "./pages/cliente/Alertas";
+import ClienteReportes from "./pages/cliente/Reportes";
+import ClienteConfiguracion from "./pages/cliente/Configuracion";
+
 import './App.css'
 import type { JSX } from "react";
-import AdminUsers from "./pages/admin/Users";
+
+function ConditionalHeader() {
+  const location = useLocation();
+  const isDashboard = location.pathname.startsWith("/admin") || location.pathname.startsWith("/cliente");
+  
+  if (isDashboard) return null;
+  return <Header />;
+}
 
 function ProtectedRoute({
   allow,
@@ -37,7 +57,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Header />
+      <ConditionalHeader />
       <Routes>
         {/* Landing */}
         <Route path="/" element={<Home />} />
@@ -48,7 +68,7 @@ export default function App() {
 
         {/* Dashboards protegidos */}
         <Route
-          path="/admin"
+          path="/admin/dashboard"
           element={
             <ProtectedRoute allow={["admin"]}>
               <AdminDashboard />
@@ -56,7 +76,11 @@ export default function App() {
           }
         />
         <Route
-          path="/cliente"
+          path="/admin"
+          element={<Navigate to="/admin/dashboard" replace />}
+        />
+        <Route
+          path="/cliente/dashboard"
           element={
             <ProtectedRoute allow={["cliente"]}>
               <ClienteDashboard />
@@ -64,10 +88,88 @@ export default function App() {
           }
         />
         <Route
+          path="/cliente"
+          element={<Navigate to="/cliente/dashboard" replace />}
+        />
+        <Route
           path="/admin/usuarios"
           element={
             <ProtectedRoute allow={["admin"]}>
               <AdminUsers />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/camaras"
+          element={
+            <ProtectedRoute allow={["admin"]}>
+              <AdminCamaras />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/eventos"
+          element={
+            <ProtectedRoute allow={["admin"]}>
+              <AdminEventos />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/analisis"
+          element={
+            <ProtectedRoute allow={["admin"]}>
+              <AdminAnalisis />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/base-datos"
+          element={
+            <ProtectedRoute allow={["admin"]}>
+              <AdminBaseDatos />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/configuracion"
+          element={
+            <ProtectedRoute allow={["admin"]}>
+              <AdminConfiguracion />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Cliente Routes */}
+        <Route
+          path="/cliente/camaras"
+          element={
+            <ProtectedRoute allow={["cliente"]}>
+              <ClienteCamaras />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/cliente/alertas"
+          element={
+            <ProtectedRoute allow={["cliente"]}>
+              <ClienteAlertas />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/cliente/reportes"
+          element={
+            <ProtectedRoute allow={["cliente"]}>
+              <ClienteReportes />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/cliente/configuracion"
+          element={
+            <ProtectedRoute allow={["cliente"]}>
+              <ClienteConfiguracion />
             </ProtectedRoute>
           }
         />
