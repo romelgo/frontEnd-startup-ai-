@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { registerWithEmail, loginWithGoogle } from "../lib/firebase";
+import { registerWithEmail, loginWithGoogle, saveUserProfile } from "../lib/firebase";
 
 
 export default function Register() {
@@ -19,29 +19,33 @@ export default function Register() {
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    setErr(null);
+    setLoading(true); setErr(null);
     try {
-      await registerWithEmail(name, email, pass);
+      const cred = await registerWithEmail(name, email, pass);
+      // perfil por defecto:
+      await saveUserProfile(cred.user.uid, {
+        name, email, plan: selectedPlan, role: "cliente", createdAt: new Date()
+      });
       nav("/cliente");
-    } catch (e: any) {
-      setErr(e.message ?? "Error al registrarse.");
-    } finally {
-      setLoading(false);
-    }
+    } catch (e: any) { setErr(e.message ?? "Error al registrarse."); }
+    finally { setLoading(false); }
   }
 
   async function handleGoogle() {
-    setLoading(true);
-    setErr(null);
+    setLoading(true); setErr(null);
     try {
-      await loginWithGoogle();
+      const cred = await loginWithGoogle();
+      // Si es nuevo, mergeará; si existe, solo actualiza plan si viene por link:
+      await saveUserProfile(cred.user.uid, {
+        name: cred.user.displayName ?? name ?? "",
+        email: cred.user.email,
+        plan: selectedPlan,
+        role: "cliente",
+        createdAt: new Date()
+      });
       nav("/cliente");
-    } catch (e: any) {
-      setErr(e.message ?? "Error con Google.");
-    } finally {
-      setLoading(false);
-    }
+    } catch (e: any) { setErr(e.message ?? "Error con Google."); }
+    finally { setLoading(false); }
   }
 
   return (

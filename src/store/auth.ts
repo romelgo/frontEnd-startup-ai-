@@ -1,16 +1,15 @@
-// src/store/auth.ts
 import { create } from "zustand";
-import { subscribeAuth, logoutFirebase } from "../lib/firebase";
+import { subscribeAuth } from "../lib/firebase";
+import { getUserProfile } from "../lib/firebase";
 
 export type Role = "admin" | "cliente";
-export type User = { id: string; name: string; email?: string; role: Role };
+export type User = { id: string; name: string; email?: string; role: Role; plan?: string };
 
 type AuthState = {
   user: User | null;
   loading: boolean;
   setUser: (u: User | null) => void;
   initFirebaseAuth: () => void;
-  logout: () => Promise<void>;
 };
 
 export const useAuth = create<AuthState>((set) => ({
@@ -18,23 +17,21 @@ export const useAuth = create<AuthState>((set) => ({
   loading: true,
   setUser: (u) => set({ user: u }),
   initFirebaseAuth: () => {
-    subscribeAuth((fbUser) => {
+    subscribeAuth(async (fbUser) => {
       if (!fbUser) {
         set({ user: null, loading: false });
         return;
       }
-      // Por ahora, todos entran como "cliente" (luego podrás mapear admin por claims/BD)
+      // Trae perfil de Firestore para obtener role/plan reales
+      const profile = await getUserProfile(fbUser.uid);
       const mapped: User = {
         id: fbUser.uid,
-        name: fbUser.displayName || fbUser.email?.split("@")[0] || "Usuario",
-        email: fbUser.email || undefined,
-        role: "cliente",
+        name: profile?.name || fbUser.displayName || fbUser.email?.split("@")[0] || "Usuario",
+        email: profile?.email || fbUser.email || undefined,
+        role: (profile?.role as Role) || "cliente",
+        plan: profile?.plan,
       };
       set({ user: mapped, loading: false });
     });
-  },
-  logout: async () => {
-    await logoutFirebase();
-    set({ user: null, loading: false });
   },
 }));

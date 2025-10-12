@@ -12,6 +12,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import ClienteDashboard from "./pages/cliente/ClienteDashboard";
 import './App.css'
 import type { JSX } from "react";
+import AdminUsers from "./pages/admin/Users";
 
 function ProtectedRoute({
   allow,
@@ -59,6 +60,14 @@ export default function App() {
           element={
             <ProtectedRoute allow={["cliente"]}>
               <ClienteDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/usuarios"
+          element={
+            <ProtectedRoute allow={["admin"]}>
+              <AdminUsers />
             </ProtectedRoute>
           }
         />
