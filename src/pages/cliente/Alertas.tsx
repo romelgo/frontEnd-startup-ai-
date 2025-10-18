@@ -80,11 +80,11 @@ export default function ClienteAlertas() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-semibold mb-2">Incident Management</h1>
-            <p className="text-neutral-400">Monitor and resolve security incidents</p>
+            <h1 className="text-3xl font-semibold mb-2">Gestión de incidentes</h1>
+            <p className="text-neutral-400">Monitor y resuelve incidentes de seguridad</p>
           </div>
           <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
-            Create Incident
+            Crear Incidente
           </button>
         </div>
 
@@ -120,28 +120,28 @@ export default function ClienteAlertas() {
               <thead className="bg-neutral-900/50 border-b border-neutral-800">
                 <tr>
                   <th className="px-6 py-4 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider">
-                    Incident ID
+                    Incidente ID
                   </th>
                   <th className="px-6 py-4 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider">
-                    Date & Time
+                    Fecha & Hora
                   </th>
                   <th className="px-6 py-4 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider">
-                    Severity
+                    Severidad
                   </th>
                   <th className="px-6 py-4 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider">
-                    Camera Source
+                    Fuente de la Cámara
                   </th>
                   <th className="px-6 py-4 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider">
-                    Type
+                    Tipo
                   </th>
                   <th className="px-6 py-4 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider">
-                    Status
+                    Estado
                   </th>
                   <th className="px-6 py-4 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider">
-                    Assigned To
+                    Asignado a
                   </th>
                   <th className="px-6 py-4 text-right text-xs font-semibold text-neutral-400 uppercase tracking-wider">
-                    Actions
+                    Acciones
                   </th>
                 </tr>
               </thead>
@@ -149,13 +149,13 @@ export default function ClienteAlertas() {
                 {loading ? (
                   <tr>
                     <td colSpan={8} className="px-6 py-12 text-center text-neutral-500">
-                      Loading alerts...
+                      Cargando alertas...
                     </td>
                   </tr>
                 ) : alerts.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="px-6 py-12 text-center text-neutral-500">
-                      No alerts found
+                      No se encontraron alertas
                     </td>
                   </tr>
                 ) : (

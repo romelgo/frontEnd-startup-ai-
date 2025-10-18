@@ -160,25 +160,29 @@ export default function CameraFeed({ camera, enableDetection = true, onDetection
 
   return (
     <div className="relative w-full h-full bg-black rounded-lg overflow-hidden">
-      {/* Backend MJPEG Stream with Detections */}
-      <img
-        src={`${import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000'}/api/cameras/${camera.id}/stream`}
-        alt={camera.name}
-        className="absolute inset-0 w-full h-full object-cover"
-        onError={(e) => {
-          // Fallback to YouTube iframe if backend stream fails
-          console.error(`Failed to load stream for ${camera.id}`);
-          e.currentTarget.style.display = 'none';
-        }}
-      />
-
-      {/* Fallback: YouTube Iframe (visible if stream fails) */}
+      {/* Fallback: YouTube Iframe (lowest layer) */}
       <iframe
         className="absolute inset-0 w-full h-full"
         src={`https://www.youtube-nocookie.com/embed/${extractVideoId(camera.youtubeUrl)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${extractVideoId(camera.youtubeUrl)}`}
         allow="autoplay; encrypted-media"
         allowFullScreen
         style={{ border: "none", zIndex: 1 }}
+      />
+
+      {/* Backend MJPEG Stream with Detections (top layer) */}
+      <img
+        src={`${import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000'}/api/cameras/${camera.id}/stream`}
+        alt={camera.name}
+        className="absolute inset-0 w-full h-full object-cover"
+        style={{ zIndex: 10 }}
+        onError={(e) => {
+          // Fallback to YouTube iframe if backend stream fails
+          console.error(`Failed to load stream for ${camera.id}`);
+          e.currentTarget.style.display = 'none';
+        }}
+        onLoad={() => {
+          console.log(`Backend stream loaded for ${camera.id}`);
+        }}
       />
 
       {/* Camera Info Overlay */}
