@@ -1,7 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import type { Camera } from "../../types/camera";
-import { detectionService, type Detection } from "../../services/detectionService";
 import { createAlert, type AlertSeverity, type AlertType } from "../../services/alertService";
+
+// Backend API detection (replaces COCO-SSD)
+interface Detection {
+  track_id: number;
+  class_name: string;
+  confidence: number;
+  bbox: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+}
 
 interface CameraFeedProps {
   camera: Camera;
@@ -10,128 +22,85 @@ interface CameraFeedProps {
 }
 
 export default function CameraFeed({ camera, enableDetection = true, onDetection }: CameraFeedProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [detections, setDetections] = useState<Detection[]>([]);
   const [isDetecting, setIsDetecting] = useState(false);
   const [fps, setFps] = useState(0);
-  const animationFrameRef = useRef<number | undefined>(undefined);
   const lastAlertTimeRef = useRef<Map<string, number>>(new Map());
   const ALERT_COOLDOWN = 10000; // 10 seconds between alerts of same type
 
   useEffect(() => {
     if (!enableDetection) return;
 
-    let isActive = true;
-    let frameCount = 0;
-    let lastTime = performance.now();
+    // Connect to backend WebSocket
+    const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
+    const wsUrl = BACKEND_URL.replace('http', 'ws') + `/ws/camera/${camera.id}`;
+    
+    let ws: WebSocket | null = null;
+    let reconnectTimeout: ReturnType<typeof setTimeout>;
 
-    const initDetection = async () => {
+    const connect = () => {
       try {
-        await detectionService.initialize();
-        setIsDetecting(true);
-        detectFrame();
-      } catch (error) {
-        console.error("Failed to initialize detection:", error);
-      }
-    };
-
-    const detectFrame = async () => {
-      if (!isActive || !videoRef.current || !canvasRef.current) return;
-
-      const video = videoRef.current;
-      const canvas = canvasRef.current;
-
-      // Wait for video to be ready
-      if (video.readyState < 2) {
-        animationFrameRef.current = requestAnimationFrame(detectFrame);
-        return;
-      }
-
-      try {
-        // Run detection
-        const newDetections = await detectionService.detect(video);
-        setDetections(newDetections);
+        ws = new WebSocket(wsUrl);
         
-        if (onDetection) {
-          onDetection(newDetections);
-        }
-
-        // Check for alert conditions
-        checkAlertConditions(newDetections);
-
-        // Draw detections
-        drawDetections(canvas, video, newDetections);
-
-        // Calculate FPS
-        frameCount++;
-        const currentTime = performance.now();
-        if (currentTime - lastTime >= 1000) {
-          setFps(Math.round((frameCount * 1000) / (currentTime - lastTime)));
-          frameCount = 0;
-          lastTime = currentTime;
-        }
+        ws.onopen = () => {
+          console.log(`WebSocket connected to ${camera.id}`);
+          setIsDetecting(true);
+        };
+        
+        ws.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            
+            if (data.detections) {
+              const typedDetections: Detection[] = data.detections;
+              setDetections(typedDetections);
+              setFps(data.fps || 0);
+              
+              if (onDetection) {
+                onDetection(data.detections);
+              }
+              
+              // Check for alert conditions
+              checkAlertConditions(data.detections);
+            }
+          } catch (error) {
+            console.error('Error parsing WebSocket message:', error);
+          }
+        };
+        
+        ws.onerror = (error) => {
+          console.error(`WebSocket error for ${camera.id}:`, error);
+        };
+        
+        ws.onclose = () => {
+          console.log(`WebSocket disconnected from ${camera.id}`);
+          setIsDetecting(false);
+          
+          // Attempt to reconnect after 5 seconds
+          reconnectTimeout = setTimeout(() => {
+            console.log(`Reconnecting to ${camera.id}...`);
+            connect();
+          }, 5000);
+        };
       } catch (error) {
-        console.error("Detection error:", error);
+        console.error('Error connecting to WebSocket:', error);
       }
-
-      // Continue detection loop
-      animationFrameRef.current = requestAnimationFrame(detectFrame);
     };
 
-    initDetection();
+    connect();
 
     return () => {
-      isActive = false;
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
+      if (ws) {
+        ws.close();
+      }
+      if (reconnectTimeout) {
+        clearTimeout(reconnectTimeout);
       }
     };
   }, [camera.id, enableDetection]);
 
-  const drawDetections = (
-    canvas: HTMLCanvasElement,
-    video: HTMLVideoElement,
-    detections: Detection[]
-  ) => {
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    // Set canvas size to match video
-    canvas.width = video.videoWidth || video.clientWidth;
-    canvas.height = video.videoHeight || video.clientHeight;
-
-    // Clear canvas
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Draw each detection
-    detections.forEach((detection) => {
-      const [x, y, width, height] = detection.bbox;
-
-      // Determine color based on class
-      let color = "#06b6d4"; // cyan for default
-      if (detection.class === "person") color = "#f59e0b"; // amber
-      else if (["car", "truck", "bus", "motorcycle"].includes(detection.class)) color = "#3b82f6"; // blue
-      else if (["dog", "cat", "bird"].includes(detection.class)) color = "#10b981"; // green
-
-      // Draw bounding box
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 3;
-      ctx.strokeRect(x, y, width, height);
-
-      // Draw label background
-      const label = `${detection.class} #${detection.trackId || "?"} (${Math.round(detection.score * 100)}%)`;
-      ctx.font = "16px Arial";
-      const textWidth = ctx.measureText(label).width;
-      
-      ctx.fillStyle = color;
-      ctx.fillRect(x, y - 25, textWidth + 10, 25);
-
-      // Draw label text
-      ctx.fillStyle = "#000000";
-      ctx.fillText(label, x + 5, y - 7);
-    });
-  };
+  // Detections are now rendered by the backend
+  // The iframe shows the video stream with bounding boxes already drawn
 
   const checkAlertConditions = async (detections: Detection[]) => {
     const now = Date.now();
@@ -142,23 +111,23 @@ export default function CameraFeed({ camera, enableDetection = true, onDetection
       let description = "";
 
       // Define alert rules
-      if (detection.class === "person") {
+      if (detection.class_name === "person") {
         alertType = "persona_sospechosa";
         severity = "high";
-        description = `Persona detectada en ${camera.zone} (Track ID: ${detection.trackId})`;
-      } else if (["car", "truck", "bus", "motorcycle"].includes(detection.class)) {
+        description = `Persona detectada en ${camera.zone} (Track ID: ${detection.track_id})`;
+      } else if (["car", "truck", "bus", "motorcycle"].includes(detection.class_name)) {
         alertType = "vehiculo_no_autorizado";
         severity = "medium";
-        description = `Vehículo ${detection.class} detectado en ${camera.zone} (Track ID: ${detection.trackId})`;
-      } else if (["dog", "cat"].includes(detection.class)) {
+        description = `Vehículo ${detection.class_name} detectado en ${camera.zone} (Track ID: ${detection.track_id})`;
+      } else if (["dog", "cat"].includes(detection.class_name)) {
         alertType = "animal_detectado";
         severity = "low";
-        description = `Animal (${detection.class}) detectado en ${camera.zone} (Track ID: ${detection.trackId})`;
+        description = `Animal (${detection.class_name}) detectado en ${camera.zone} (Track ID: ${detection.track_id})`;
       }
 
       // Create alert if conditions are met and cooldown has passed
-      if (alertType && detection.trackId) {
-        const alertKey = `${camera.id}-${alertType}-${detection.trackId}`;
+      if (alertType && detection.track_id) {
+        const alertKey = `${camera.id}-${alertType}-${detection.track_id}`;
         const lastAlertTime = lastAlertTimeRef.current.get(alertKey) || 0;
 
         if (now - lastAlertTime > ALERT_COOLDOWN) {
@@ -172,9 +141,9 @@ export default function CameraFeed({ camera, enableDetection = true, onDetection
               zone: camera.zone,
               description,
               detectedObjects: [{
-                class: detection.class,
-                trackId: detection.trackId,
-                confidence: detection.score,
+                class: detection.class_name,
+                trackId: detection.track_id,
+                confidence: detection.confidence,
               }],
               timestamp: null as any, // Will be set by serverTimestamp
             });
@@ -191,39 +160,26 @@ export default function CameraFeed({ camera, enableDetection = true, onDetection
 
   return (
     <div className="relative w-full h-full bg-black rounded-lg overflow-hidden">
-      {/* Video Element (hidden, used for detection) */}
-      <video
-        ref={videoRef}
+      {/* Backend MJPEG Stream with Detections */}
+      <img
+        src={`${import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000'}/api/cameras/${camera.id}/stream`}
+        alt={camera.name}
         className="absolute inset-0 w-full h-full object-cover"
-        autoPlay
-        muted
-        loop
-        playsInline
-        crossOrigin="anonymous"
-        onLoadedData={() => console.log(`Video loaded for ${camera.name}`)}
-      >
-        {/* For MVP: Using YouTube iframe instead of direct video */}
-        {/* For production with real cameras, use: */}
-        {/* <source src={camera.rtspUrl} type="application/x-rtsp" /> */}
-      </video>
+        onError={(e) => {
+          // Fallback to YouTube iframe if backend stream fails
+          console.error(`Failed to load stream for ${camera.id}`);
+          e.currentTarget.style.display = 'none';
+        }}
+      />
 
-      {/* YouTube Iframe (visible) */}
+      {/* Fallback: YouTube Iframe (visible if stream fails) */}
       <iframe
         className="absolute inset-0 w-full h-full"
         src={`https://www.youtube-nocookie.com/embed/${extractVideoId(camera.youtubeUrl)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${extractVideoId(camera.youtubeUrl)}`}
         allow="autoplay; encrypted-media"
         allowFullScreen
-        style={{ border: "none" }}
+        style={{ border: "none", zIndex: 1 }}
       />
-
-      {/* Detection Canvas Overlay */}
-      {enableDetection && (
-        <canvas
-          ref={canvasRef}
-          className="absolute inset-0 w-full h-full pointer-events-none"
-          style={{ zIndex: 10 }}
-        />
-      )}
 
       {/* Camera Info Overlay */}
       <div className="absolute top-3 left-3 z-20">
@@ -255,10 +211,10 @@ export default function CameraFeed({ camera, enableDetection = true, onDetection
               {detections.slice(0, 5).map((det, idx) => (
                 <div key={idx} className="flex items-center justify-between text-xs">
                   <span className="text-neutral-300">
-                    {det.class} #{det.trackId}
+                    {det.class_name} #{det.track_id}
                   </span>
                   <span className="text-neutral-500">
-                    {Math.round(det.score * 100)}%
+                    {Math.round(det.confidence * 100)}%
                   </span>
                 </div>
               ))}
