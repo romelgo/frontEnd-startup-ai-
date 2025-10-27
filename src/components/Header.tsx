@@ -11,7 +11,7 @@ export default function Header() {
 
         <nav className="flex items-center gap-2 text-sm">
           <Link to="/" className="px-3 py-1 rounded-sm hover:bg-neutral-800">Inicio</Link>
-          <Link to="/#pricing" className="px-3 py-1 rounded-sm hover:bg-neutral-800">Precios</Link>
+          <Link to="/#pricing" className="px-3 py-1 rounded-sm hover:bg-neutral-800">Planes</Link>
           <Link to="/#contact" className="px-3 py-1 rounded-sm hover:bg-neutral-800">Contacto</Link>
           <Link to="/#about" className="px-3 py-1 rounded-sm hover:bg-neutral-800">Acerca de</Link>
 

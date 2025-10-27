@@ -20,6 +20,7 @@ import AdminConfiguracion from "./pages/admin/Configuracion";
 import ClienteDashboard from "./pages/cliente/ClienteDashboard";
 import ClienteCamaras from "./pages/cliente/Camaras";
 import ClienteAlertas from "./pages/cliente/Alertas";
+import ClienteClips from "./pages/cliente/Clips";
 import ClienteReportes from "./pages/cliente/Reportes";
 import ClienteConfiguracion from "./pages/cliente/Configuracion";
 
@@ -154,6 +155,14 @@ export default function App() {
           element={
             <ProtectedRoute allow={["cliente"]}>
               <ClienteAlertas />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/cliente/clips"
+          element={
+            <ProtectedRoute allow={["cliente"]}>
+              <ClienteClips />
             </ProtectedRoute>
           }
         />

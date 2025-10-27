@@ -13,9 +13,9 @@ type Plan = {
 
 const PLANS: Plan[] = [
   {
-    name: "Free",
-    price: "S/ 0",
-    period: "/mes",
+    name: "Basic",
+    price: "$0",
+    period: "",
     features: [
       "1 cámara conectada",
       "Detección de personas en tiempo real",
@@ -27,7 +27,7 @@ const PLANS: Plan[] = [
   },
   {
     name: "Pro+",
-    price: "S/ 100",
+    price: "S/ 50",
     period: "/mes",
     highlight: true,
     features: [
@@ -43,7 +43,7 @@ const PLANS: Plan[] = [
   },
   {
     name: "Ultra",
-    price: "S/ 200",
+    price: "S/ 100",
     period: "/mes",
     features: [
       "Cámaras ilimitadas*",
@@ -60,59 +60,98 @@ const PLANS: Plan[] = [
 
 export default function Pricing() {
   return (
-    <section className="max-w-6xl mx-auto px-4 pb-16">
-      <div className="mb-6">
-        <h2 className="text-xl font-semibold">Planes de pago</h2>
-        <p className="opacity-80 text-sm mt-1">
-          Elige el plan que mejor se ajuste a tu operación. Puedes cambiar de plan en cualquier momento.
-        </p>
-      </div>
+    <section className="relative py-20 px-4 overflow-hidden">
+      {/* Gradient Background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-900/30 via-blue-900/20 to-pink-900/30" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-600/20 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-blue-600/20 via-transparent to-transparent" />
+      
+      <div className="relative max-w-6xl mx-auto">
+        <div className="text-center mb-12">
+          <h2 className="text-4xl md:text-5xl font-bold mb-3">
+            Planes de pago
+          </h2>
+          <p className="text-lg text-gray-300">
+            Elige el plan que mejor se ajuste a tu operación
+          </p>
+        </div>
 
-      <div className="grid md:grid-cols-3 gap-4">
-        {PLANS.map((plan) => (
-          <div
-            key={plan.name}
-            className={`p-5 rounded-2xl border ${
-              plan.highlight
-                ? "border-neutral-700 bg-neutral-900/80"
-                : "border-neutral-800 bg-neutral-900"
-            }`}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-medium">{plan.name}</h3>
-              {plan.note && (
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-neutral-800 border border-neutral-700">
-                  {plan.note}
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-end gap-1">
-              <span className="text-3xl font-semibold">{plan.price}</span>
-              <span className="opacity-70 mb-1">{plan.period ?? ""}</span>
-            </div>
-
-            <ul className="mt-4 space-y-2 text-sm">
-              {plan.features.map((f, i) => (
-                <li key={i} className="flex items-start gap-2">
-                  <span className="mt-0.5">✓</span>
-                  <span className="opacity-90">{f}</span>
-                </li>
-              ))}
-            </ul>
-
-            <Link
-              to={`/register?plan=${encodeURIComponent(plan.slug)}`}
-              className={`mt-5 inline-block w-full text-center px-4 py-2 rounded-xl ${
-                plan.highlight
-                  ? "bg-white text-black hover:opacity-90"
-                  : "border border-neutral-700 hover:bg-neutral-800"
-              }`}
+        <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          {PLANS.map((plan) => (
+            <div
+              key={plan.name}
+              className="relative group"
             >
-              Elegir {plan.name}
-            </Link>
-          </div>
-        ))}
+              {/* Glassmorphic Card */}
+              <div className="relative p-6 rounded-3xl backdrop-blur-xl bg-white/5 border border-white/10 hover:border-white/20 transition-all duration-300 h-full flex flex-col">
+                {/* Popular Badge */}
+                {plan.note && plan.note === "Recomendado" && (
+                  <div className="absolute -top-3 right-6">
+                    <span className="px-4 py-1 rounded-full bg-purple-500 text-white text-xs font-medium">
+                      Popular
+                    </span>
+                  </div>
+                )}
+
+                {/* Plan Name */}
+                <h3 className="text-2xl font-semibold mb-3">{plan.name}</h3>
+                
+                {/* Description */}
+                <p className="text-sm text-gray-400 mb-6 min-h-[40px]">
+                  {plan.name === "Free" && "Para uso personal y exploración de la tecnología de IA."}
+                  {plan.name === "Pro+" && "Perfecto para profesionales y pequeñas empresas que necesitan integración significativa de IA."}
+                  {plan.name === "Ultra" && "Perfecto para grandes empresas u organizaciones que requieren soporte especializado."}
+                </p>
+
+                {/* Price */}
+                <div className="mb-6">
+                  {plan.price ? (
+                    <div className="flex items-start">
+                      <span className="text-purple-400 text-2xl font-bold mr-1">S/</span>
+                      <span className="text-5xl font-bold">{plan.price.replace('S/ ', '')}</span>
+                    </div>
+                  ) : (
+                    <div className="h-[60px] flex items-center">
+                      <span className="text-2xl font-semibold text-gray-300">Contáctanos</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* CTA Button */}
+                <Link
+                  to={`/register?plan=${encodeURIComponent(plan.slug)}`}
+                  className={`w-full py-3 px-6 rounded-xl font-medium text-center transition-all duration-300 mb-6 ${
+                    plan.highlight
+                      ? "bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
+                      : plan.name === "Ultra"
+                      ? "bg-white/10 hover:bg-white/20 text-white border border-white/20"
+                      : "bg-white/5 hover:bg-white/10 text-white border border-white/10"
+                  }`}
+                >
+                  {plan.name === "Ultra" ? "Contactar ventas" : "Comenzar"}
+                </Link>
+
+                {/* Features */}
+                <ul className="space-y-3 flex-grow">
+                  {plan.features.map((f, i) => (
+                    <li key={i} className="flex items-start gap-3">
+                      <div className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${
+                        plan.highlight ? "bg-purple-500/20" : "bg-emerald-500/20"
+                      }`}>
+                        <svg className={`w-3 h-3 ${
+                          plan.highlight ? "text-purple-400" : "text-emerald-400"
+                        }`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                        </svg>
+                      </div>
+                      <span className="text-sm text-gray-300">{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -1,28 +1,28 @@
-# SecureView AI - Security Monitoring System
+# SecureView AI - Sistema de Monitoreo de Seguridad
 
-AI-powered security monitoring system with real-time object detection and intelligent alert management.
+Sistema de monitoreo de seguridad impulsado por IA con detección de objetos en tiempo real y gestión inteligente de alertas.
 
-## 🚀 Features
+## 🚀 Características
 
-- **YOLO v11 Detection**: State-of-the-art object detection with 95%+ accuracy
-- **ByteTrack Tracking**: Persistent Track IDs across frames for reliable tracking
-- **Live Camera Monitoring**: Real-time video feeds with detection overlays
-- **WebSocket Updates**: Instant detection updates with < 100ms latency
-- **Intelligent Alerts**: Automatic alert generation stored in Firebase Firestore
-- **Incident Management**: Complete dashboard for managing security incidents
-- **Modern UI**: Beautiful dark theme with TailwindCSS
+- **Detección YOLO v11**: Detección de objetos de última generación con más del 95% de precisión
+- **Seguimiento ByteTrack**: IDs de seguimiento persistentes entre fotogramas para un rastreo confiable
+- **Monitoreo de Cámaras en Vivo**: Transmisiones de video en tiempo real con superposiciones de detección
+- **Actualizaciones WebSocket**: Actualizaciones de detección instantáneas con menos de 100ms de latencia
+- **Alertas Inteligentes**: Generación automática de alertas almacenadas en Firebase Firestore
+- **Gestión de Incidentes**: Panel completo para gestionar incidentes de seguridad
+- **UI Moderna**: Hermoso tema oscuro con TailwindCSS
 
-## 📋 Quick Start
+## 📋 Inicio Rápido
 
-### Prerequisites
+### Requisitos Previos
 
-- **Node.js 18+** installed
-- **Python 3.11+** installed
-- **Firebase account** (for Firestore database)
+- **Node.js 18+** instalado
+- **Python 3.11+** instalado
+- **Cuenta de Firebase** (para base de datos Firestore)
 
-### Installation
+### Instalación
 
-#### 1. Start Backend (Terminal 1)
+#### 1. Iniciar Backend (Terminal 1)
 
 ```bash
 cd backend
@@ -34,119 +34,119 @@ cp .env.example .env
 python main.py
 ```
 
-#### 2. Start Frontend (Terminal 2)
+#### 2. Iniciar Frontend (Terminal 2)
 
 ```bash
 npm install
 cp .env.example .env
-# Add VITE_BACKEND_URL=http://localhost:8000 to .env
+# Agregar VITE_BACKEND_URL=http://localhost:8000 al archivo .env
 npm run dev
 ```
 
-#### 3. Open Application
+#### 3. Abrir Aplicación
 
-Navigate to `http://localhost:5173`
+Navegar a `http://localhost:5173`
 
-**📖 Detailed Guide**: See [QUICKSTART.md](./QUICKSTART.md)
+**📖 Guía Detallada**: Ver [QUICKSTART.md](./QUICKSTART.md)
 
-## 📖 Documentation
+## 📖 Documentación
 
-- **[QUICKSTART.md](./QUICKSTART.md)** - Get started in 5 minutes
-- **[YOLO_INTEGRATION.md](./YOLO_INTEGRATION.md)** - YOLO v11 integration guide
-- **[IMPLEMENTATION.md](./IMPLEMENTATION.md)** - Technical documentation
-- **[FIREBASE_SETUP.md](./FIREBASE_SETUP.md)** - Firebase configuration
-- **[ALERT_TYPES.md](./ALERT_TYPES.md)** - Alert configuration
-- **[backend/README.md](./backend/README.md)** - Backend API documentation
+- **[QUICKSTART.md](./QUICKSTART.md)** - Comienza en 5 minutos
+- **[YOLO_INTEGRATION.md](./YOLO_INTEGRATION.md)** - Guía de integración YOLO v11
+- **[IMPLEMENTATION.md](./IMPLEMENTATION.md)** - Documentación técnica
+- **[FIREBASE_SETUP.md](./FIREBASE_SETUP.md)** - Configuración de Firebase
+- **[ALERT_TYPES.md](./ALERT_TYPES.md)** - Configuración de alertas
+- **[backend/README.md](./backend/README.md)** - Documentación de API del backend
 
-## 🎯 Current Features
+## 🎯 Características Actuales
 
-- ✅ **YOLO v11 Detection** - State-of-the-art object detection
-- ✅ **ByteTrack Tracking** - Persistent Track IDs
-- ✅ **4 Live Camera Feeds** - YouTube streams for demo
-- ✅ **WebSocket Real-time** - Instant detection updates
-- ✅ **Automatic Alerts** - Firebase Firestore integration
-- ✅ **Incident Management** - Complete dashboard
-- ✅ **MJPEG Streaming** - Video with detection overlays
+- ✅ **Detección YOLO v11** - Detección de objetos de última generación
+- ✅ **Seguimiento ByteTrack** - IDs de seguimiento persistentes
+- ✅ **4 Transmisiones de Cámaras en Vivo** - Streams de YouTube para demostración
+- ✅ **WebSocket en Tiempo Real** - Actualizaciones de detección instantáneas
+- ✅ **Alertas Automáticas** - Integración con Firebase Firestore
+- ✅ **Gestión de Incidentes** - Panel completo
+- ✅ **Streaming MJPEG** - Video con superposiciones de detección
 
-## 🔮 Roadmap
+## 🔮 Hoja de Ruta
 
-- ✅ YOLO v11 backend integration - **COMPLETE**
-- ✅ ByteTrack object tracking - **COMPLETE**
-- ✅ WebSocket real-time updates - **COMPLETE**
-- 🔄 Real RTSP camera support - **IN PROGRESS**
-- 🔄 GPU optimization - **PLANNED**
-- 🔄 Advanced analytics - **PLANNED**
-- 🔄 Mobile app - **PLANNED**
+- ✅ Integración backend YOLO v11 - **COMPLETADO**
+- ✅ Seguimiento de objetos ByteTrack - **COMPLETADO**
+- ✅ Actualizaciones en tiempo real WebSocket - **COMPLETADO**
+- 🔄 Soporte de cámaras RTSP reales - **EN PROGRESO**
+- 🔄 Optimización GPU - **PLANIFICADO**
+- 🔄 Análisis avanzados - **PLANIFICADO**
+- 🔄 Aplicación móvil - **PLANIFICADO**
 
-## 🛠️ Tech Stack
+## 🛠️ Stack Tecnológico
 
 ### Frontend
 - **Framework**: React 19 + TypeScript + Vite
-- **Styling**: TailwindCSS + Lucide Icons
-- **State**: Zustand + Jotai
-- **Routing**: React Router v7
-- **Database**: Firebase Firestore
+- **Estilos**: TailwindCSS + Lucide Icons
+- **Estado**: Zustand + Jotai
+- **Enrutamiento**: React Router v7
+- **Base de datos**: Firebase Firestore
 
 ### Backend
 - **Framework**: FastAPI + Python 3.11
-- **AI/ML**: YOLO v11 (Ultralytics)
-- **Tracking**: ByteTrack (Supervision)
+- **IA/ML**: YOLO v11 (Ultralytics)
+- **Seguimiento**: ByteTrack (Supervision)
 - **Streaming**: OpenCV + yt-dlp
-- **WebSocket**: Native FastAPI WebSocket
+- **WebSocket**: WebSocket nativo de FastAPI
 
-## 📸 Screenshots
+## 📸 Capturas de Pantalla
 
-### Live Camera Monitoring
-4 simultaneous camera feeds with real-time object detection, bounding boxes, and Track IDs.
+### Monitoreo de Cámaras en Vivo
+4 transmisiones de cámaras simultáneas con detección de objetos en tiempo real, cuadros delimitadores e IDs de seguimiento.
 
-### Incident Management
-Complete alert dashboard with filtering, status management, and detailed incident tracking.
+### Gestión de Incidentes
+Panel completo de alertas con filtrado, gestión de estados y seguimiento detallado de incidentes.
 
-## 🔧 Configuration
+## 🔧 Configuración
 
-### Camera Setup
+### Configuración de Cámaras
 
-Edit `src/types/camera.ts` to configure your cameras:
+Edita `src/types/camera.ts` para configurar tus cámaras:
 
 ```typescript
 export const CAMERAS: Camera[] = [
   {
     id: "camera-1",
-    name: "Camera 1",
-    zone: "Zone 1",
+    name: "Cámara 1",
+    zone: "Zona 1",
     youtubeUrl: "https://youtu.be/your-stream-id",
-    // For production with real cameras:
+    // Para producción con cámaras reales:
     // rtspUrl: "rtsp://camera1.local:554/stream",
     status: "active",
     isLive: true,
   },
-  // Add more cameras...
+  // Agregar más cámaras...
 ];
 ```
 
-### Alert Rules
+### Reglas de Alertas
 
-Customize detection rules in `src/components/camera/CameraFeed.tsx`:
+Personaliza las reglas de detección en `src/components/camera/CameraFeed.tsx`:
 
 ```typescript
-// Example: Adjust severity levels
+// Ejemplo: Ajustar niveles de severidad
 if (detection.class === "person") {
   alertType = "persona_sospechosa";
-  severity = "high"; // Change to "critical" for higher priority
+  severity = "high"; // Cambiar a "critical" para mayor prioridad
 }
 ```
 
-## 📝 License
+## 📝 Licencia
 
-This project is private and proprietary.
+Este proyecto es privado y propietario.
 
-## 👥 Team
+## 👥 Equipo
 
-Developed for SecureView AI security monitoring system.
+Desarrollado para el sistema de monitoreo de seguridad SecureView AI.
 
-## Expanding the ESLint configuration
+## Expandir la configuración de ESLint
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Si estás desarrollando una aplicación de producción, recomendamos actualizar la configuración para habilitar reglas de lint conscientes de tipos:
 
 ```js
 export default defineConfig([
@@ -154,29 +154,29 @@ export default defineConfig([
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
-      // Other configs...
+      // Otras configuraciones...
 
-      // Remove tseslint.configs.recommended and replace with this
+      // Eliminar tseslint.configs.recommended y reemplazar con esto
       tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
+      // Alternativamente, usar esto para reglas más estrictas
       tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
+      // Opcionalmente, agregar esto para reglas estilísticas
       tseslint.configs.stylisticTypeChecked,
 
-      // Other configs...
+      // Otras configuraciones...
     ],
     languageOptions: {
       parserOptions: {
         project: ['./tsconfig.node.json', './tsconfig.app.json'],
         tsconfigRootDir: import.meta.dirname,
       },
-      // other options...
+      // otras opciones...
     },
   },
 ])
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+También puedes instalar [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) y [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) para reglas de lint específicas de React:
 
 ```js
 // eslint.config.js
@@ -188,10 +188,10 @@ export default defineConfig([
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
-      // Other configs...
-      // Enable lint rules for React
+      // Otras configuraciones...
+      // Habilitar reglas de lint para React
       reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
+      // Habilitar reglas de lint para React DOM
       reactDom.configs.recommended,
     ],
     languageOptions: {
@@ -199,7 +199,7 @@ export default defineConfig([
         project: ['./tsconfig.node.json', './tsconfig.app.json'],
         tsconfigRootDir: import.meta.dirname,
       },
-      // other options...
+      // otras opciones...
     },
   },
 ])

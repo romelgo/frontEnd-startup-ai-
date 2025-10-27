@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   Search,
+  Video,
 } from "lucide-react";
 import { logoutFirebase } from "../lib/firebase";
 import { useAuth } from "../store/auth";
@@ -29,9 +30,32 @@ type DashboardLayoutProps = {
 
 export default function DashboardLayout({ children, role }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
+
+  // Poll for unread alerts count
+  useEffect(() => {
+    const fetchUnreadCount = async () => {
+      try {
+        const response = await fetch(
+          `${import.meta.env.VITE_BACKEND_URL || "http://localhost:8000"}/api/clips/alerts/count`
+        );
+        if (response.ok) {
+          const data = await response.json();
+          setUnreadAlerts(data.count);
+        }
+      } catch (error) {
+        console.error("Error fetching unread alerts:", error);
+      }
+    };
+
+    fetchUnreadCount();
+    const interval = setInterval(fetchUnreadCount, 5000); // Poll every 5 seconds
+
+    return () => clearInterval(interval);
+  }, []);
 
   const adminMenuItems: MenuItem[] = [
     { icon: <LayoutDashboard size={20} />, label: "Dashboard", path: "/admin/dashboard" },
@@ -47,6 +71,7 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
     { icon: <LayoutDashboard size={20} />, label: "Dashboard", path: "/cliente/dashboard" },
     { icon: <Camera size={20} />, label: "Mis Cámaras", path: "/cliente/camaras" },
     { icon: <Bell size={20} />, label: "Alertas", path: "/cliente/alertas" },
+    { icon: <Video size={20} />, label: "Clips", path: "/cliente/clips" },
     { icon: <BarChart3 size={20} />, label: "Reportes", path: "/cliente/reportes" },
     { icon: <Settings size={20} />, label: "Configuración", path: "/cliente/configuracion" },
   ];
@@ -155,6 +180,24 @@ export default function DashboardLayout({ children, role }: DashboardLayoutProps
                 <span className="font-semibold">67%</span>
               </div>
             </div>
+
+            {/* Notifications Bell */}
+            <Link
+              to={role === "admin" ? "/admin/eventos" : "/cliente/alertas"}
+              className="relative p-2 hover:bg-neutral-800 rounded-lg transition-colors"
+            >
+              <Bell size={20} className="text-neutral-400" />
+              {unreadAlerts > 0 && (
+                <>
+                  {/* Animated Badge */}
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center animate-pulse">
+                    {unreadAlerts > 99 ? "99+" : unreadAlerts}
+                  </span>
+                  {/* Pulsing Ring */}
+                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full animate-ping opacity-75"></span>
+                </>
+              )}
+            </Link>
 
             {/* User Avatar */}
             <div className="flex items-center gap-2 pl-4 border-l border-neutral-800">

@@ -10,7 +10,8 @@ import {
   doc,
   serverTimestamp,
   where,
-  Timestamp
+  Timestamp,
+  onSnapshot
 } from "firebase/firestore";
 
 export type AlertType = 
@@ -50,7 +51,7 @@ const ALERTS_COLLECTION = "alerts";
 /**
  * Create a new alert in Firestore
  */
-export async function createAlert(alertData: Omit<Alert, "id" | "createdAt" | "incidentId">) {
+export async function createAlert(alertData: Omit<Alert, "id" | "createdAt" | "incidentId" | "timestamp">) {
   try {
     // Generate incident ID
     const year = new Date().getFullYear();
@@ -109,6 +110,63 @@ export async function getAlerts(options?: {
     })) as Alert[];
   } catch (error) {
     console.error("Error fetching alerts:", error);
+    throw error;
+  }
+}
+
+/**
+ * Subscribe to real-time alerts updates
+ * Returns an unsubscribe function
+ */
+export function subscribeToAlerts(
+  callback: (alerts: Alert[]) => void,
+  options?: {
+    limitCount?: number;
+    status?: AlertStatus;
+    cameraId?: string;
+    severity?: AlertSeverity;
+  }
+) {
+  try {
+    let q = query(
+      collection(db, ALERTS_COLLECTION),
+      orderBy("timestamp", "desc")
+    );
+
+    if (options?.status) {
+      q = query(q, where("status", "==", options.status));
+    }
+
+    if (options?.cameraId) {
+      q = query(q, where("cameraId", "==", options.cameraId));
+    }
+
+    if (options?.severity) {
+      q = query(q, where("severity", "==", options.severity));
+    }
+
+    if (options?.limitCount) {
+      q = query(q, limit(options.limitCount));
+    }
+
+    // Subscribe to real-time updates
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const alerts = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data(),
+        })) as Alert[];
+        callback(alerts);
+      },
+      (error) => {
+        console.error("Error in alerts subscription:", error);
+      }
+    );
+
+    return unsubscribe;
+  } catch (error) {
+    console.error("Error setting up alerts subscription:", error);
     throw error;
   }
 }

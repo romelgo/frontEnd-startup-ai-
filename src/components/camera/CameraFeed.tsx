@@ -145,7 +145,6 @@ export default function CameraFeed({ camera, enableDetection = true, onDetection
                 trackId: detection.track_id,
                 confidence: detection.confidence,
               }],
-              timestamp: null as any, // Will be set by serverTimestamp
             });
 
             lastAlertTimeRef.current.set(alertKey, now);
